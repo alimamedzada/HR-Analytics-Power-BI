@@ -2,7 +2,7 @@
 
 Complete documentation of every DAX object in `HR_Dashboard.pbix`:
 
-- **39 measures** in the `Measures_` table, grouped into 9 display folders
+- **40 measures** in the `Measures_` table, grouped into 9 display folders
 - **1 calculated column** (`Employees[Channel Type (groups)]`)
 - **2 calculated tables** (`Calendar` and the empty `Measures_` holder table)
 
@@ -158,7 +158,7 @@ SWITCH (
 | 5 | Retention | Active Hires 2026, Active Hire Retention %, Retention Status |
 | 6 | Recruitment Channels | LinkedIn Hires, LinkedIn Share % |
 | 7 | Exits | Total Exits, Exits 2026, Exits 2025 YTD, Exits This Month, Exits Rate % |
-| 8 | Growth & YoY | Hires YoY %, Hires Trend, Exits YoY %, Exits Trend, Net Growth 2026, Net Growth 2025, Net YoY %, Net Trend |
+| 8 | Growth & YoY | Hires YoY %, Hires YoY % (Month), Hires Trend, Exits YoY %, Exits Trend, Net Growth 2026, Net Growth 2025, Net YoY %, Net Trend |
 | 9 | Card Footers | Hires Card Footer, Exits Card Footer, Net Growth Card Footer, Exit Rate Card Footer, Data As Of |
 
 ### 1. Workforce & Headcount
@@ -273,7 +273,7 @@ CALCULATE ( [Total Hires], Calendar[Year] = 2026 )
 ```
 
 #### Hires 2025
-Hires made in the **full** calendar year 2025. Used for the month-by-month comparison line chart.
+Hires made in the **full** calendar year 2025. Used for the month-by-month comparison line chart and for `Hires YoY % (Month)`.
 
 ```DAX
 Hires 2025 =
@@ -466,6 +466,17 @@ DIVIDE (
 )
 ```
 
+#### Hires YoY % (Month)
+Year-over-year change for a **single month**, used in the *ToolTip Month* page. It compares `[Hires 2026]` with the full-year `[Hires 2025]` measure, which keeps the month of the hovered point. `[Hires 2025 YTD]` cannot be used here: it replaces the date filter with a fixed 1 January to `[Data As Of]` window, so a single month would be compared with the whole period (for example, 10 hires in April against 87 year-to-date gives a meaningless -88.5%). The result is blank for months with no 2026 data.
+
+```DAX
+Hires YoY % (Month) =
+IF (
+    ISBLANK ( [Hires 2026] ), BLANK (),
+    DIVIDE ( [Hires 2026] - [Hires 2025], [Hires 2025] )
+)
+```
+
 #### Hires Trend
 Trend arrow for hires.
 
@@ -651,6 +662,8 @@ flowchart TD
 
     H26 --> HY[Hires YoY %]
     H25Y --> HY
+    H26 --> HYM["Hires YoY % (Month)"]
+    H25 --> HYM
     H26 --> HT[Hires Trend]
     H25Y --> HT
     E26 --> EY[Exits YoY %]
@@ -704,8 +717,8 @@ These are deliberate simplifications or open points, documented so the model can
 |---|---|
 | Hard-coded years | `2026` and `2025` are written inside several measures. A new reporting year requires editing them (a `Reporting Year` measure based on `[Data As Of]` would remove this). |
 | Like-for-like comparison | The 2025 comparison measures stop at the same day and month as `[Data As Of]`. The report therefore compares 1 Jan to 19 Oct in both years. `Hires 2025` (full year) is kept only for the monthly line chart. |
-| Vacancies and quota | The `Quota` table has only year and department. Office, employment type, level and generation selections cannot apply to `Approved Headcount`, `Vacancies` or `Vacancy %`. In the Overview page, interactions from those fields to the vacancy cards and the Department Table are turned off. |
-| Quota Fill % | `DIVIDE` returns 0 when no quota exists in the selection, so `Quota Status` can read "Behind Target" for such slices. |
+| Vacancies and quota | The `Quota` table has only year and department. Office, employment type, level and generation selections cannot apply to `Approved Headcount`, `Vacancies` or `Vacancy %`. In the Overview page, interactions from those fields to the vacancy cards and the Department Table are turned off. As a result, when such a field is selected, `Active Employees` changes but `Vacancies` does not, so the cards no longer add up (`Approved Headcount - Active Employees`). Use the Division selection for vacancy analysis. |
+| Quota Fill % | `DIVIDE` returns 0 when no quota exists in the selection, so `Quota Status` can read "Behind Target" for such slices. The quota is not split by recruitment channel, so selecting a channel (for example Social Network, 29 hires) compares that channel's hires with the full quota of 144 and gives a misleading 20.1%. Read this card only without a channel selection. |
 | Exits Rate % | Divides year-to-date exits by the **current** number of active employees. It is not an annualized attrition rate and does not use average headcount. |
 | Internal transfers | Rows with `Recruitment Channel = "Internal Transfer"` are counted in `Total Hires`, although they are not external hires. |
 | Pre-computed Excel columns | `Hire YTD` and `Exit YTD` flags exist in the source file but are not used. Year-to-date logic is calculated in DAX instead. |
