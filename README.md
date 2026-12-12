@@ -92,7 +92,7 @@ Where people come from and whether they stay.
 | **Department Detail** | Drill-through | Right-click a department in the Overview table to open its own page: active employees, vacancies, average salary, exit rate, headcount by level, exits by type. A *Back* button returns to the report. |
 | **Tooltip Hire** | Tooltip | Extra detail on hover for hire-related visuals |
 | **ToolTip Exit** | Tooltip | Hover over an exit type to see exits 2026, exits 2025 YTD, YoY change and a split by division |
-| **ToolTip Month** | Tooltip | Hover over a month in the line chart to see hires for both years, the change and a split by division |
+| **ToolTip Month** | Tooltip | Hover over a month in the line chart to see hires for both years, the year-over-year change for that month and a split by division |
 
 ---
 
@@ -193,7 +193,7 @@ Notable values:
 
 ## DAX overview
 
-The model contains **39 measures** in 9 display folders, **1 calculated column** and **2 calculated tables**. Every formula, with an explanation, a dependency map and the status rules, is in **[DAX_Reference.md](DAX_Reference.md)**.
+The model contains **40 measures** in 9 display folders, **1 calculated column** and **2 calculated tables**. Every formula, with an explanation, a dependency map and the status rules, is in **[DAX_Reference.md](DAX_Reference.md)**.
 
 | Folder | What it does |
 |---|---|
@@ -204,7 +204,7 @@ The model contains **39 measures** in 9 display folders, **1 calculated column**
 | Retention | Share of new hires who are still active, with a Risk flag |
 | Recruitment Channels | LinkedIn hires and share |
 | Exits | Exits through the inactive date relationship, year-to-date, this month, exit rate |
-| Growth & YoY | Year-over-year changes, trend arrows, net growth |
+| Growth & YoY | Year-over-year changes (including a month-level change for the tooltip), trend arrows, net growth |
 | Card Footers | Dynamic text for KPI cards and the `Data As Of` date |
 
 ### Techniques used
@@ -267,6 +267,8 @@ Documented openly so the numbers are read correctly.
 
 - **Reporting date.** Data ends on 19 October 2026. All 2025 vs 2026 comparisons cover the same period, 1 January to the same day and month in 2025. The monthly line chart additionally shows the full-year 2025 line.
 - **Quota granularity.** Quota exists only by department and year. Vacancy figures are meaningful by Division and Department, not by office, level or generation.
+- **Quota and channel selections.** The hiring quota is not split by recruitment channel. If a channel is selected on the Recruitment Channels page, *Quota Fill %* compares that channel's hires with the whole quota and should be ignored.
+- **Vacancy cards and Overview selections.** Selecting Employment Type, Office, Level or Generation changes *Active Employees* but not *Vacancies*, so the cards do not add up in that case. Use the Division selection for vacancy analysis.
 - **Exit rate.** Year-to-date exits divided by the current number of active employees. It is not an annualized attrition rate.
 - **Internal transfers** (5 of the 95 hires in 2026) are counted as hires.
 - **Hard-coded years.** 2026 and 2025 are written inside measures; a new reporting year requires updating them.
