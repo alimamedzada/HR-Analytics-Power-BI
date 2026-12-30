@@ -33,7 +33,7 @@ This is my first Power BI project and was built as part of a data analytics cour
 
 | Overview | Recruitment Channels | Trends |
 |---|---|---|
-| ![Overview](images/01_overview.png) | ![Recruitment Channels](images/02_recruitment_channels.png) | ![Trends](images/03_trends.png) |
+| ![Overview](screenshots/01_overview.png) | ![Recruitment Channels](screenshots/02_recruitment_channels.png) | ![Trends](screenshots/03_trends.png) |
 
 ---
 
